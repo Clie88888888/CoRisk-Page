@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoRisk: Counterfactual Neural Risk Co-Evolution for Interactive Autonomous Driving</title>
+  <meta name="description" content="CoRisk: a strictly causal vectorized motion planner that co-evolves an 8x4 kinematic IC-Tree, a debiased counterfactual world model, and a unified neural risk field in FP32.">
+  <meta property="og:title" content="CoRisk: Counterfactual Neural Risk Co-Evolution for Interactive Autonomous Driving">
+  <meta property="og:description" content="Strictly causal vectorized motion planning co-evolving a kinematic IC-Tree, debiased counterfactual traffic world, and unified neural risk field.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://clie88888888.github.io/CoRisk-Page/">
+  <meta property="og:image" content="https://clie88888888.github.io/CoRisk-Page/static/images/fig1_teaser.png">
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+  <!-- ==================== MINIMAL EDITORIAL HEADER ==================== -->
+  <nav class="site-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">CoRisk</a>
+      <div class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#gallery">Live Gallery</a>
+        <a href="#coevolution">Co-Evolution</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO ==================== -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="hero-brand-wrap">
+        <img
+          src="static/images/corisk_logo.svg"
+          alt="CoRisk"
+          class="hero-logo"
+          width="584"
+          height="188"
+        >
+      </div>
+
+      <h1 class="hero-title">
+        Counterfactual Neural Risk Co-Evolution for Interactive Autonomous Driving
+      </h1>
+
+      <!-- TODO: Replace placeholder authors and add affiliation tags when author order is finalized -->
+      <div class="author-list">
+        <span>Author One</span>
+        <span>Author Two</span>
+        <span>Author Three</span>
+        <span>Author Four</span>
+        <span>Author Five</span>
+        <span>Author Six</span>
+      </div>
+
+      <div class="affiliations">
+        <span>Tsinghua Shenzhen International Graduate School, Tsinghua University</span>
+        <span>Department of Automation, Tsinghua University</span>
+        <span>State Key Laboratory of Automotive Chassis Integration and Bionics, Jilin University</span>
+      </div>
+
+      <div class="pub-links">
+        <!-- TODO: Replace '#abstract' with ArXiv / PDF URL once public -->
+        <a class="action-link" href="#abstract" title="Paper PDF link placeholder">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+          <span>Paper (Coming Soon)</span>
+        </a>
+        <!-- TODO: Replace '#bibtex' with public GitHub repository URL upon code release -->
+        <a class="action-link" href="#bibtex" title="Code release coming soon">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5.5 11.5L2.5 8l3-3.5M10.5 4.5l3 3.5-3 3.5M9 3.5l-2 9"/></svg>
+          <span>Code (Coming Soon)</span>
+        </a>
+        <a class="action-link action-link-primary" href="#gallery">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><polygon points="5,3.5 12.5,8 5,12.5"/></svg>
+          <span>Live Videos (26 Clips)</span>
+        </a>
+        <a class="action-link" href="#bibtex">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 5.5h8M4 8.5h8M4 11.5h5"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+
+      <!-- Teaser Figure (frameless directly on pure white paper) -->
+      <figure class="editorial-figure hero-figure">
+        <img
+          src="static/images/fig1_teaser.png"
+          alt="Overview of CoRisk counterfactual neural risk co-evolution"
+          data-zoom-img
+          data-zoom-title="Figure 1. Overview of CoRisk"
+          data-zoom-cap="Closed-loop co-evolution of an 8x4 shared-trunk IC-Tree, debiased counterfactual traffic world, and unified neural risk field under one survival energy."
+        >
+        <figcaption class="figure-caption">
+          <strong>Figure 1. Overview of CoRisk.</strong>
+          <strong>(a)</strong> Three vertically coupled layers&mdash;a debiased counterfactual world (<span class="math-bf">S</span><sub>base</sub> &rArr; <span class="math-bf">S</span><sub>evolved</sub>), a unified neural risk field (<span class="math">R</span><sub>obs</sub>, <span class="math">R</span><sub>map</sub> &rarr; <span class="math">E</span>(<span class="math">&tau;</span>)), and a shared-trunk 8&times;4 kinematic IC-Tree&mdash;co-evolve over two FP32 bilevel refinement loops.
+          <strong>(b)</strong> Reactive rescue on NavHard: an initially colliding proposal (gap = &minus;1.68 m) is smoothly pushed to +3.43 m clearance while attributing braking to V3.
+          <strong>(c)</strong> Under the same-input vectorized NAVSIM v2.2 protocol, a single locked checkpoint ranks Top-2 on all 10 core metrics across three suites (six #1 results).
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- ==================== ABSTRACT & KEY METRICS ==================== -->
+  <section id="abstract" class="section">
+    <div class="container-narrow">
+      <div class="section-rule"></div>
+      <h2 class="section-title section-title-center">Abstract</h2>
+      <p class="abstract-prose">
+        Learning-based motion planners achieve high accuracy in open-loop log replay, yet frequently fail in reactive closed-loop simulation and out-of-distribution (OOD) traffic where surrounding vehicles adapt to ego actions. Existing pipelines leave three structural gaps open: flat or vocabulary-based decoders lack reaction-conditioned mid-horizon branching, motion predictors conflate autonomous background momentum with ego-induced reactions, and trajectory scoring is detached from continuous spatial risk gradients. We propose <strong>CoRisk</strong>, a strictly causal vectorized planner that unifies a <strong>debiased counterfactual world model</strong>, a <strong>continuous neural risk field</strong>, and a <strong>shared-trunk kinematic trajectory tree (IC-Tree)</strong> under a single log-survival energy <span class="math">E</span>(<span class="math">&tau;</span>) = &minus;log <span class="math">P</span><sub>surv</sub>(<span class="math">&tau;</span>). Specifically, our counterfactual world factorizes each neighbor's future into an autonomous prior <span class="math-bf">S</span><sub>base</sub> plus a zero-parameter Soft-OR proximity-gated residual &Delta;<span class="math-bf">S</span> supervised against paired reactive-minus-autonomous differences, enabling per-agent reaction attribution. Over the evolved traffic and HD map, a unified neural risk field evaluates smooth TTC-aware obstacle risk <span class="math">R</span><sub>obs</sub> and four-corner map risk <span class="math">R</span><sub>map</sub>, simultaneously supplying analytical spatial push gradients (&minus;&nabla;<sub><span class="math">&tau;</span></sub><span class="math">E</span>) to refine controls and serving as the sole heuristic-free selection criterion. Backpropagating second-order mixed partials through two refinement loops in <strong>FP32</strong> sculpts smooth, low-energy corridors without low-precision rounding distortion. Under identical strictly causal inputs on NAVSIM v2.2 (zero offline anchor banks or rule wrappers), a single locked CoRisk checkpoint achieves <strong>51.33</strong> NavHard Reactive EPDMS (+5.16 over the strongest baseline), <strong>52.73</strong> on High-Interaction Top-30% (+6.85), <strong>91.09 / 89.39</strong> navtest EPDMS / PDMS across 12,146 scenes, and <strong>45.95</strong> Non-Reactive EPDMS (+1.37).
+      </p>
+
+      <!-- Quiet Typographic Headline Numbers (no cards, no pill deltas) -->
+      <dl class="metric-ledger numeral">
+        <div class="metric-item">
+          <dd class="metric-num">51.33 <span class="metric-gain">+5.16</span></dd>
+          <dt class="metric-label">NavHard Reactive EPDMS</dt>
+          <span class="metric-note">#1 across 217 reactive scenes</span>
+        </div>
+        <div class="metric-item">
+          <dd class="metric-num">52.73 <span class="metric-gain">+6.85</span></dd>
+          <dt class="metric-label">High-Interaction Top-30%</dt>
+          <span class="metric-note">#1 on densest urban conflicts</span>
+        </div>
+        <div class="metric-item">
+          <dd class="metric-num">91.09</dd>
+          <dt class="metric-label">navtest EPDMS (12,146)</dt>
+          <span class="metric-note">89.39 PDMS, 90.98 reactive NC</span>
+        </div>
+        <div class="metric-item">
+          <dd class="metric-num">45.95 <span class="metric-gain">+1.37</span></dd>
+          <dt class="metric-label">Non-Reactive EPDMS</dt>
+          <span class="metric-note">#1, Top-2 on 10/10 core metrics</span>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ==================== 60 FPS LIVE DRIVING GALLERY ==================== -->
+  <section id="gallery" class="section">
+    <div class="container">
+      <div class="section-rule"></div>
+      <div class="section-head">
+        <h2 class="section-title">Closed-Loop 60 fps Neural Risk Field Gallery</h2>
+        <p class="section-lead">
+          Fifteen geographically distinct urban scenarios across Las Vegas, Boston, Singapore, and Pittsburgh (10.0 s real driving per clip, live trained neural risk field from the locked CoRisk checkpoint). Click any scene to inspect full screen.
+        </p>
+      </div>
+
+      <!-- Frameless Appendix-C Vector Legend -->
+      <div class="legend-strip">
+        <svg viewBox="0 0 1060 54" style="width: 100%; height: auto; display: block;" role="img" aria-label="CoRisk BEV visualization legend">
+          <defs>
+            <linearGradient id="legend-ylorrd" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#FFFFCC"/>
+              <stop offset=".25" stop-color="#FED976"/>
+              <stop offset=".50" stop-color="#FD8D3C"/>
+              <stop offset=".75" stop-color="#E31A1C"/>
+              <stop offset="1" stop-color="#800026"/>
+            </linearGradient>
+          </defs>
+          <g font-family="'IBM Plex Sans', -apple-system, sans-serif" font-size="13" fill="#374151">
+            <text x="2" y="23" font-weight="600" fill="#111827">Total Risk</text>
+            <text x="69" y="23" font-family="'Newsreader', Georgia, serif" font-style="italic" font-weight="600" font-size="15" fill="#111827">R</text>
+            <text x="90" y="22.5" font-size="11.5" fill="#6B7280">0.0</text>
+            <rect x="112" y="13" width="165" height="11" rx="1.5" fill="url(#legend-ylorrd)" stroke="#9CA3AF" stroke-width="0.7"/>
+            <text x="283" y="22.5" font-size="11.5" fill="#6B7280">1.0</text>
+            <text x="112" y="42" font-size="11" fill="#6B7280">max(R_obs, R_map) with darkred iso-contours</text>
+
+            <line x1="330" y1="10" x2="330" y2="44" stroke="#E5E7EB" stroke-width="1"/>
+
+            <rect x="352" y="11" width="24" height="13" fill="none" stroke="#0369A1" stroke-width="2.2"/>
+            <text x="384" y="22">Ego Vehicle</text>
+
+            <line x1="482" y1="17.5" x2="516" y2="17.5" stroke="#0284C7" stroke-width="2.6"/>
+            <circle cx="499" cy="17.5" r="3.1" fill="#0284C7"/>
+            <text x="524" y="22">Selected Plan <tspan font-family="'Newsreader', Georgia, serif" font-style="italic" font-size="15">&tau;</tspan></text>
+
+            <path d="M 642 17.5 Q 658 11 674 9 M 642 17.5 L 674 17.5 M 642 17.5 Q 658 24 674 26" fill="none" stroke="#6B7280" stroke-width="1.15" opacity="0.72"/>
+            <text x="683" y="22">IC-Tree (8&times;4)</text>
+
+            <rect x="795" y="11" width="24" height="13" fill="none" stroke="#D946EF" stroke-width="2.2"/>
+            <text x="827" y="22">Top Attributed Agent</text>
+
+            <rect x="352" y="34" width="24" height="12" fill="none" stroke="#111827" stroke-width="1.4"/>
+            <text x="384" y="44" font-size="12" fill="#4B5563">Dynamic Traffic</text>
+
+            <rect x="502" y="34" width="20" height="12" fill="none" stroke="#4B5563" stroke-width="1.2"/>
+            <text x="530" y="44" font-size="12" fill="#4B5563">Static Obstacles</text>
+
+            <line x1="654" y1="40" x2="686" y2="40" stroke="#2563EB" stroke-width="1.8"/>
+            <text x="694" y="44" font-size="12" fill="#4B5563">On-Route Lane</text>
+
+            <line x1="808" y1="40" x2="840" y2="40" stroke="#DC2626" stroke-width="1.8"/>
+            <text x="848" y="44" font-size="12" fill="#4B5563">Red-Light Lane</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Minimalist Underline Tabs + Plain Speed Controls -->
+      <div class="gallery-toolbar">
+        <div class="tab-bar" role="tablist" aria-label="Filter driving categories">
+          <button type="button" class="tab-btn active" data-cat-filter="all">All (15)</button>
+          <button type="button" class="tab-btn" data-cat-filter="gridlock">Dense Gridlock</button>
+          <button type="button" class="tab-btn" data-cat-filter="turns">Curved Turns</button>
+          <button type="button" class="tab-btn" data-cat-filter="intersections">Intersections</button>
+          <button type="button" class="tab-btn" data-cat-filter="parked_alleys">Narrow Alleys</button>
+          <button type="button" class="tab-btn" data-cat-filter="arterials">High-Speed Arterials</button>
+        </div>
+
+        <div class="speed-bar numeral">
+          <span class="speed-label">Speed</span>
+          <button type="button" class="speed-btn active" data-speed="1">1.0&times;</button>
+          <button type="button" class="speed-btn" data-speed="1.5">1.5&times;</button>
+          <button type="button" class="speed-btn" data-speed="2">2.0&times;</button>
+          <span class="speed-sep" aria-hidden="true"></span>
+          <button type="button" class="speed-btn" id="toggle-play-all">Pause All</button>
+        </div>
+      </div>
+
+      <!-- Category: Dense Urban Gridlock -->
+      <div class="category-block" data-category="gridlock">
+        <div class="category-head">
+          <h3 class="category-title">Dense Urban Gridlock &amp; Multi-Lane Weaving</h3>
+          <p class="category-desc">Continuous planning inside heavy 10&ndash;16 vehicle multi-lane packs with tight longitudinal and lateral margins.</p>
+        </div>
+        <div class="video-grid-3">
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/gridlock_01.jpg">
+                <source src="static/videos/live/gridlock_01.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Stop-and-Go Multi-Lane Queue</span>
+                <span class="video-loc numeral">Las Vegas, 0&ndash;7.6 m/s</span>
+              </div>
+              <p class="video-cap">Smooth longitudinal spacing among 14.5 average nearby vehicles as adjacent lanes surge and brake.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/gridlock_02.jpg">
+                <source src="static/videos/live/gridlock_02.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">16-Vehicle Boulevard Pack</span>
+                <span class="video-loc numeral">Las Vegas, 1.9&ndash;8.6 m/s</span>
+              </div>
+              <p class="video-cap">Velocity-elongated TTC risk plumes guide safe lane keeping through dense moving and queued traffic.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/gridlock_03.jpg">
+                <source src="static/videos/live/gridlock_03.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Congested Arterial Acceleration</span>
+                <span class="video-loc numeral">Las Vegas, 0.1&ndash;8.3 m/s</span>
+              </div>
+              <p class="video-cap">Clean release from near-standstill congestion while maintaining safety buffers against flanking cars.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Category: Curved & Unprotected Turns -->
+      <div class="category-block" data-category="turns">
+        <div class="category-head">
+          <h3 class="category-title">Curved &amp; Unprotected Urban Turns</h3>
+          <p class="category-desc">75&deg;&ndash;111&deg; right and left turns where road-edge map risk and turning traffic fields co-evolve dynamically.</p>
+        </div>
+        <div class="video-grid-3">
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/turns_01.jpg">
+                <source src="static/videos/live/turns_01.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">99&deg; Right Turn with Cross Flow</span>
+                <span class="video-loc numeral">Las Vegas, 3.0&ndash;6.2 m/s</span>
+              </div>
+              <p class="video-cap">Carves a kinematically smooth right-turn corridor tightly framed by four-corner map risk boundaries.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/turns_02.jpg">
+                <source src="static/videos/live/turns_02.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">111&deg; Sweeping Multi-Lane Left Turn</span>
+                <span class="video-loc numeral">Las Vegas, 3.1&ndash;10.7 m/s</span>
+              </div>
+              <p class="video-cap">Executes a sweeping multi-lane left turn across an active urban boulevard while tracking moving flanking vehicles.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/turns_03.jpg">
+                <source src="static/videos/live/turns_03.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">75&deg; Sweeping Boston Left Turn</span>
+                <span class="video-loc numeral">Boston, 1.9&ndash;7.9 m/s</span>
+              </div>
+              <p class="video-cap">Accelerates smoothly out of a multi-vehicle left-turn junction with live reaction attribution.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Category: Cross-Traffic Intersections -->
+      <div class="category-block" data-category="intersections">
+        <div class="category-head">
+          <h3 class="category-title">Cross-Traffic &amp; Opposing-Flow Intersections</h3>
+          <p class="category-desc">Active perpendicular and oncoming traffic across diverse Boston and Pittsburgh urban junctions.</p>
+        </div>
+        <div class="video-grid-3">
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/intersections_01.jpg">
+                <source src="static/videos/live/intersections_01.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">96&deg; Active Cross-Traffic Junction</span>
+                <span class="video-loc numeral">Boston, 4.2&ndash;8.0 m/s</span>
+              </div>
+              <p class="video-cap">Threads through perpendicular and opposing intersection vehicles while executing a crisp right turn.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/intersections_02.jpg">
+                <source src="static/videos/live/intersections_02.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Opposing-Traffic Curved Approach</span>
+                <span class="video-loc numeral">Boston, 2.0&ndash;5.9 m/s</span>
+              </div>
+              <p class="video-cap">Maintains clean lateral separation from continuous oncoming vehicles whose TTC plumes stretch ahead.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/intersections_03.jpg">
+                <source src="static/videos/live/intersections_03.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Bidirectional Cross Corridor</span>
+                <span class="video-loc numeral">Pittsburgh, 3.8&ndash;6.5 m/s</span>
+              </div>
+              <p class="video-cap">Zero-shot city generalization through active cross-street and oncoming Pittsburgh urban traffic.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Category: Narrow Corridors & Parked-Car Avoidance -->
+      <div class="category-block" data-category="parked_alleys">
+        <div class="category-head">
+          <h3 class="category-title">Narrow Corridors &amp; Parked-Car Avoidance</h3>
+          <p class="category-desc">Threading tight urban corridors lined with dense roadside parked cars across Singapore and Boston.</p>
+        </div>
+        <div class="video-grid-3">
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/parked_alleys_01.jpg">
+                <source src="static/videos/live/parked_alleys_01.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">One-North Parked-Car Corridor</span>
+                <span class="video-loc numeral">Singapore, 3.5&ndash;5.3 m/s</span>
+              </div>
+              <p class="video-cap">Glides cleanly along the yellow low-energy valley squeezed between 13 roadside parked cars and curbs.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/parked_alleys_02.jpg">
+                <source src="static/videos/live/parked_alleys_02.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Tight Urban Alleyway</span>
+                <span class="video-loc numeral">Boston, 1.2&ndash;6.0 m/s</span>
+              </div>
+              <p class="video-cap">Smoothly nudges away from a wall of closely parked vehicles without encroaching on the opposite curb.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/parked_alleys_03.jpg">
+                <source src="static/videos/live/parked_alleys_03.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Slow-Speed Curbside Squeeze</span>
+                <span class="video-loc numeral">Singapore, 2.2&ndash;4.0 m/s</span>
+              </div>
+              <p class="video-cap">Compact stationary obstacle fields preserve drivable corridor width without inflated bounding boxes.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Category: High-Speed Arterials -->
+      <div class="category-block" data-category="arterials">
+        <div class="category-head">
+          <h3 class="category-title">High-Speed Arterials &amp; Signalized Junctions</h3>
+          <p class="category-desc">Fast multi-lane urban cruising (8&ndash;12.5 m/s) demonstrating dynamic speed-stretched risk horizons and signal compliance.</p>
+        </div>
+        <div class="video-grid-3">
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/arterials_01.jpg">
+                <source src="static/videos/live/arterials_01.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Fast Multi-Lane Pack Cruise</span>
+                <span class="video-loc numeral">Las Vegas, 8.2&ndash;12.0 m/s</span>
+              </div>
+              <p class="video-cap">Long forward TTC risk plumes adapt smoothly to 10+ m/s speeds while keeping centered lane stability.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/arterials_02.jpg">
+                <source src="static/videos/live/arterials_02.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Dense High-Speed Platoon</span>
+                <span class="video-loc numeral">Las Vegas, 9.2&ndash;10.0 m/s</span>
+              </div>
+              <p class="video-cap">Tracks 9 surrounding fast vehicles with calibrated forward headway and zero lateral oscillation.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-item">
+            <div class="video-stage">
+              <video class="gallery-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/arterials_03.jpg">
+                <source src="static/videos/live/arterials_03.mp4" type="video/mp4">
+              </video>
+              <button type="button" class="video-expand-btn" aria-label="Inspect full screen">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              </button>
+            </div>
+            <figcaption class="video-meta">
+              <div class="video-meta-top">
+                <span class="video-title">Signalized Arterial Approach</span>
+                <span class="video-loc numeral">Las Vegas, 5.2&ndash;12.5 m/s</span>
+              </div>
+              <p class="video-cap">High-speed transit through multi-lane arterial traffic with live red-light and obstacle risk coupling.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAYER-BY-LAYER CO-EVOLUTION SHOWCASE ==================== -->
+  <section id="coevolution" class="section">
+    <div class="container">
+      <div class="section-rule"></div>
+      <div class="section-head">
+        <h2 class="section-title">Layer-by-Layer Co-Evolution &amp; Counterfactual Rescue</h2>
+        <p class="section-lead">
+          Two-act visualization of internal reasoning: <strong>Act I</strong> animates analytical spatial push (&minus;&nabla;<sub><span class="math">&tau;</span></sub><span class="math">E</span>) and refinement steps (&Delta;<span class="math">&tau;</span>) from Layer 0 &rarr; Layer 2; <strong>Act II</strong> rolls out the 4.0 s execution side-by-side with the counterfactual traffic shift (<span class="math-bf">S</span><sub>base</sub> &rArr; <span class="math-bf">S</span><sub>evolved</sub>).
+        </p>
+      </div>
+
+      <div id="coev-tabs" class="tab-bar tab-bar-spaced" role="tablist" aria-label="Select Co-Evolution scenario"></div>
+
+      <div class="coev-stage">
+        <video id="coev-video" autoplay controls muted loop playsinline preload="metadata"></video>
+        <div class="coev-caption-row">
+          <p id="coev-desc" class="coev-desc"></p>
+          <div id="coev-stats" class="coev-metrics numeral"></div>
+        </div>
+      </div>
+
+      <details class="matrix-disclosure">
+        <summary>
+          <span>Full 7&times;4 Appendix C Qualitative Matrix (L0 &rarr; L1 &rarr; L2 | Counterfactual World)</span>
+          <span class="disclosure-cue">Expand</span>
+        </summary>
+        <div class="matrix-body">
+          <img
+            src="static/images/fig5_qualitative_gallery.png"
+            alt="Full 7x4 CoRisk layer-by-layer qualitative gallery"
+            data-zoom-img
+            data-zoom-title="Appendix C. 7x4 Layer-by-Layer Co-Evolution Gallery"
+            data-zoom-cap="Complete 7-scenario qualitative progression across Layer 0 (IC-Tree Init), Layer 1 (Refinement), Layer 2 (Final Co-Evolved Plan), and Counterfactual World."
+          >
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== METHOD ==================== -->
+  <section id="method" class="section">
+    <div class="container">
+      <div class="section-rule"></div>
+      <div class="section-head">
+        <h2 class="section-title">Three Vertically Coupled Co-Evolution Layers</h2>
+        <p class="section-lead">
+          Rather than cascading open-loop prediction, heuristic scoring, and flat decoding, CoRisk couples counterfactual traffic evolution, unified risk fields, and a kinematic tree under one FP32 survival energy.
+        </p>
+      </div>
+
+      <div class="tab-bar tab-bar-spaced" role="tablist" aria-label="Architecture view">
+        <button type="button" class="tab-btn active" data-method-tab="stack">Conceptual 3-Layer Stack</button>
+        <button type="button" class="tab-btn" data-method-tab="circuit">Detailed Neural Circuits</button>
+      </div>
+
+      <figure class="editorial-figure">
+        <img
+          id="method-fig-img"
+          src="static/images/fig2_concept_stack.png"
+          alt="CoRisk three-layer conceptual stack and closed-loop operator flow"
+          data-zoom-img
+          data-zoom-title="Figure 2. CoRisk Architecture"
+          data-zoom-cap="Three-layer vertical co-evolution of counterfactual world, unified neural risk field, and kinematic IC-Tree."
+        >
+        <figcaption id="method-fig-cap" class="figure-caption">
+          <strong>Figure 2. Three-Layer Co-Evolution Architecture.</strong> (a) Over the same road geometry, the counterfactual world predicts ego-conditioned traffic evolution (<span class="math-bf">S</span><sub>evolved</sub>), the unified neural risk field maps evolved traffic and HD lanes to survival energy <span class="math">E</span>(<span class="math">&tau;</span>) and analytical push &minus;&nabla;<sub><span class="math">&tau;</span></sub><span class="math">E</span>, and the kinematic IC-Tree branches on predicted reactions. (b) Two FP32 bilevel refinement loops couple prediction, risk evaluation, and control updates before direct selection via <span class="math">P</span><sub>surv</sub>(<span class="math">&tau;</span><sup>(2)</sup>).
+        </figcaption>
+      </figure>
+
+      <!-- Clean 3-column Swiss prose columns (no card frames, no uppercase eyebrows) -->
+      <div class="editorial-columns-3">
+        <div class="editorial-col">
+          <h3>Debiased Counterfactual World</h3>
+          <p>
+            Explicitly splits neighbor futures into an ego-free autonomous prior <span class="math-bf">S</span><sub>base</sub> and a candidate-conditioned residual <span class="math">&gamma;</span>&Delta;<span class="math-bf">S</span> modulated by a zero-parameter <span class="math">C</span><sup>2</sup> spatiotemporal Soft-OR proximity gate (spatial &le; 25 m or time headway &le; 3.5 s). Supervised on paired reactive-minus-autonomous differences for crisp per-agent attribution.
+          </p>
+        </div>
+
+        <div class="editorial-col">
+          <h3>Unified Neural Risk Field &amp; FP32 Bilevel</h3>
+          <p>
+            Aggregates velocity-aware pairwise obstacle risk (<span class="math">R</span><sub>obs</sub>) and four-corner map compliance (<span class="math">R</span><sub>map</sub>) into a single calibrated log-survival energy <span class="math">E</span>(<span class="math">&tau;</span>) = &minus;log <span class="math">P</span><sub>surv</sub>(<span class="math">&tau;</span>). Drives both analytical spatial push (&minus;&nabla;<sub><span class="math">&tau;</span></sub><span class="math">E</span>) through FP32 bilevel shaping and direct heuristic-free branch selection.
+          </p>
+        </div>
+
+        <div class="editorial-col">
+          <h3>Shared-Trunk Kinematic IC-Tree</h3>
+          <p>
+            Generates 8 longitudinal/lateral root trunks (0&ndash;2 s) in bounded acceleration&ndash;curvature control space, queries the counterfactual world at the <span class="math">t</span> = 2 s <strong>IC-Fork</strong> to condition 4 contingency leaves per trunk (32 branches total), and integrates via a differentiable midpoint rollout for strict kinematic feasibility.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUANTITATIVE RESULTS ==================== -->
+  <section id="results" class="section">
+    <div class="container">
+      <div class="section-rule"></div>
+      <div class="section-head">
+        <h2 class="section-title">Same-Input NAVSIM v2.2 Benchmark Results</h2>
+        <p class="section-lead">
+          All learning baselines share identical strictly causal vectorized inputs, matched parameter budgets, the same 6-layer scene encoder, and FP32 precision&mdash;with zero offline anchor pools or rule fallbacks.
+        </p>
+      </div>
+
+      <!-- Classic LaTeX Booktabs Table (zero rounded box frame) -->
+      <div class="table-scroll">
+        <table class="booktabs-table numeral">
+          <thead>
+            <tr class="header-top">
+              <th rowspan="2" class="col-method">Method</th>
+              <th colspan="6" class="col-group">Suite 1: NavHard Reactive (217)</th>
+              <th colspan="2" class="col-group">Suite 2: navtest (12,146)</th>
+              <th colspan="2" class="col-group">Suite 3: Non-Reactive (225)</th>
+            </tr>
+            <tr class="header-sub">
+              <th>EPDMS</th>
+              <th>HI-30%</th>
+              <th>S1</th>
+              <th>S2</th>
+              <th>NC</th>
+              <th>TTC</th>
+              <th>EPDMS</th>
+              <th>PDMS</th>
+              <th>EPDMS</th>
+              <th>HI-30%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="11">Rule-Based Spatiotemporal Risk Map Planner</td></tr>
+            <tr>
+              <td class="col-method">ST-RiskMap</td>
+              <td>34.78</td><td>38.45</td><td>63.70</td><td>53.83</td><td class="cell-second">87.76</td><td class="cell-second">81.40</td>
+              <td>72.09</td><td>75.39</td><td>32.06</td><td>35.35</td>
+            </tr>
+
+            <tr class="group-row"><td colspan="11">Imitation &amp; Generative Vectorized Planners</td></tr>
+            <tr>
+              <td class="col-method">VectorIL-L</td>
+              <td>33.24</td><td>34.80</td><td>70.96</td><td>45.70</td><td>78.38</td><td>75.34</td>
+              <td>83.79</td><td>81.32</td><td>32.02</td><td>34.38</td>
+            </tr>
+            <tr>
+              <td class="col-method">DiffusionPlanner</td>
+              <td>36.12</td><td>35.74</td><td>81.32</td><td>44.90</td><td>79.05</td><td>74.11</td>
+              <td>89.73</td><td>87.01</td><td>34.81</td><td>34.50</td>
+            </tr>
+            <tr>
+              <td class="col-method">FlowDrive</td>
+              <td>40.03</td><td>36.03</td><td>81.66</td><td>49.77</td><td>83.68</td><td>79.31</td>
+              <td>90.13</td><td>87.62</td><td>38.58</td><td>37.51</td>
+            </tr>
+            <tr>
+              <td class="col-method">PLUTO</td>
+              <td>42.36</td><td>45.48</td><td>81.21</td><td>52.44</td><td>86.80</td><td>81.35</td>
+              <td>90.08</td><td>88.63</td><td>39.16</td><td>41.18</td>
+            </tr>
+
+            <tr class="group-row"><td colspan="11">World-Model, Interactive &amp; Risk-Aware Planners</td></tr>
+            <tr>
+              <td class="col-method">WoTE</td>
+              <td>39.02</td><td>38.88</td><td>79.29</td><td>47.74</td><td>83.16</td><td>78.85</td>
+              <td>89.58</td><td>88.13</td><td>37.07</td><td>38.17</td>
+            </tr>
+            <tr>
+              <td class="col-method">SafeDrive</td>
+              <td class="cell-second">46.17</td><td>44.00</td><td class="cell-best">85.75</td><td>53.80</td><td>83.97</td><td>78.31</td>
+              <td class="cell-best">91.34</td><td class="cell-best">89.46</td><td class="cell-second">44.58</td><td>42.50</td>
+            </tr>
+            <tr>
+              <td class="col-method">DTPP</td>
+              <td>43.93</td><td class="cell-second">45.88</td><td>84.24</td><td>52.52</td><td>85.54</td><td>79.43</td>
+              <td>91.08</td><td>88.89</td><td>41.97</td><td class="cell-best">45.49</td>
+            </tr>
+            <tr>
+              <td class="col-method">READ / DRiF</td>
+              <td>43.02</td><td>42.24</td><td>79.64</td><td class="cell-second">54.56</td><td>84.39</td><td>78.59</td>
+              <td>89.60</td><td>88.06</td><td>42.39</td><td>43.10</td>
+            </tr>
+
+            <tr class="group-row"><td colspan="11">Counterfactual Neural Risk Co-Evolution (Ours)</td></tr>
+            <tr class="ours-row">
+              <td class="col-method"><strong>CoRisk (Ours)</strong></td>
+              <td class="cell-best">51.33</td><td class="cell-best">52.73</td><td class="cell-second">85.41</td><td class="cell-best">60.46</td><td class="cell-best">90.98</td><td class="cell-best">86.17</td>
+              <td class="cell-second">91.09</td><td class="cell-second">89.39</td><td class="cell-best">45.95</td><td class="cell-second">45.10</td>
+            </tr>
+            <tr class="delta-row">
+              <td class="col-method"><em>Net &Delta; vs. Best Baseline</em></td>
+              <td class="cell-gain">+5.16</td><td class="cell-gain">+6.85</td><td>&minus;0.34</td><td class="cell-gain">+5.90</td><td class="cell-gain">+3.22</td><td class="cell-gain">+4.77</td>
+              <td>&minus;0.25</td><td>&minus;0.07</td><td class="cell-gain">+1.37</td><td>&minus;0.39</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        <strong>Table 1.</strong> Shaded bold denotes the best score per column; underlined denotes second best. All neural planners use identical causal vectorized observations and matched parameter capacity.
+      </p>
+
+      <!-- Clean Hairline-Ruled Ablations (no cards) -->
+      <div class="ablation-columns numeral">
+        <div class="ablation-col">
+          <h3>Test-Time Mechanism &amp; Iteration Depth</h3>
+          <div class="ab-row">
+            <span class="ab-label"><strong>Full CoRisk (N<sub>ref</sub> = 2)</strong></span>
+            <div class="ab-track"><div class="ab-fill" style="width: 100%;"></div></div>
+            <span class="ab-val">51.33</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">Single Refinement (N<sub>ref</sub> = 1)</span>
+            <div class="ab-track"><div class="ab-fill ab-fill-muted" style="width: 94.3%;"></div></div>
+            <span class="ab-val ab-neg">&minus;2.91</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">Zero Counterfactual (&Delta;S = 0)</span>
+            <div class="ab-track"><div class="ab-fill ab-fill-muted" style="width: 94.2%;"></div></div>
+            <span class="ab-val ab-neg">&minus;2.95</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">Zero Push (&minus;&nabla;E = 0)</span>
+            <div class="ab-track"><div class="ab-fill ab-fill-muted" style="width: 86.2%;"></div></div>
+            <span class="ab-val ab-neg">&minus;7.07</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">Initial Tree Only (N<sub>ref</sub> = 0)</span>
+            <div class="ab-track"><div class="ab-fill ab-fill-muted" style="width: 80.3%;"></div></div>
+            <span class="ab-val ab-neg">&minus;10.10</span>
+          </div>
+        </div>
+
+        <div class="ablation-col">
+          <h3>Controlled Training Ablations (Matched Capacity)</h3>
+          <div class="ab-row">
+            <span class="ab-label">IC-Tree vs. Flat 32-Branch</span>
+            <div class="ab-track"><div class="ab-fill" style="width: 100%;"></div></div>
+            <span class="ab-val ab-pos">+6.15</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">Debiased CF vs. Raw IDM Reg.</span>
+            <div class="ab-track"><div class="ab-fill" style="width: 83.6%;"></div></div>
+            <span class="ab-val ab-pos">+5.14</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">FP32 Bilevel vs. First-Order</span>
+            <div class="ab-track"><div class="ab-fill" style="width: 57.2%;"></div></div>
+            <span class="ab-val ab-pos">+3.52</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">OOD Collision Margin Loss</span>
+            <div class="ab-track"><div class="ab-fill" style="width: 37.7%;"></div></div>
+            <span class="ab-val ab-pos">+2.32</span>
+          </div>
+          <div class="ab-row">
+            <span class="ab-label">EMA Comfort Consistency</span>
+            <div class="ab-track"><div class="ab-fill" style="width: 21.1%;"></div></div>
+            <span class="ab-val ab-pos">+1.30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 6-Scenario 4-Way Head-to-Head Comparison Videos (60 fps real-time) -->
+      <div id="comparison" class="h2h-block">
+        <div class="h2h-head">
+          <h3 class="subsection-title">Qualitative Head-to-Head Comparison (Live 60 fps Receding-Horizon Rollouts)</h3>
+          <p class="section-lead">
+            Select any of the six NavHard Reactive scenarios below to watch live receding-horizon 60 fps rollouts where <strong>DTPP</strong>, <strong>ST-RiskMap</strong>, <strong>READ / DRiF</strong>, and <strong>CoRisk (Ours)</strong> actively re-plan and update their native risk representations in real time. Click the video or Expand to inspect with timeline scrubbing.
+          </p>
+        </div>
+
+        <div class="h2h-toolbar">
+          <div id="h2h-buttons" class="h2h-btn-group" role="tablist" aria-label="Select head-to-head comparison scenario"></div>
+          <div class="h2h-controls numeral">
+            <button type="button" class="speed-btn" data-h2h-speed="0.5">0.5&times;</button>
+            <button type="button" class="speed-btn active" data-h2h-speed="1">1.0&times;</button>
+            <span class="speed-sep" aria-hidden="true"></span>
+            <button type="button" id="h2h-toggle-play" class="speed-btn">Pause</button>
+            <span class="speed-sep" aria-hidden="true"></span>
+            <button type="button" id="h2h-expand" class="h2h-expand-link" aria-label="Inspect full screen">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/></svg>
+              <span>Expand</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="h2h-stage">
+          <video id="h2h-video" autoplay muted loop playsinline preload="metadata" poster="static/posters/comparison/01_right_turn.jpg?v=live60"></video>
+        </div>
+
+        <p id="h2h-desc" class="h2h-desc"></p>
+
+        <dl id="h2h-ledger" class="h2h-ledger numeral"></dl>
+
+        <!-- Unified Figure-3 Dual-Colorbar Vector Legend -->
+        <div class="legend-strip h2h-legend">
+          <svg viewBox="0 0 1120 72" style="width: 100%; height: auto; display: block;" role="img" aria-label="Four-way comparison visual legend">
+            <defs>
+              <linearGradient id="h2h-liu-ramp" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#739D2E"/>
+                <stop offset=".25" stop-color="#87BB33"/>
+                <stop offset=".50" stop-color="#FEE599"/>
+                <stop offset=".75" stop-color="#EA700D"/>
+                <stop offset="1" stop-color="#FF3C3C"/>
+              </linearGradient>
+              <linearGradient id="h2h-bev-ramp" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#FFFFCC"/>
+                <stop offset=".25" stop-color="#FED976"/>
+                <stop offset=".50" stop-color="#FD8D3C"/>
+                <stop offset=".75" stop-color="#E31A1C"/>
+                <stop offset="1" stop-color="#800026"/>
+              </linearGradient>
+            </defs>
+            <g font-family="'IBM Plex Sans', -apple-system, sans-serif" font-size="12.5" fill="#374151">
+              <!-- Left dual colorbars -->
+              <text x="2" y="21" font-weight="600" fill="#111827">ST-RiskMap</text>
+              <text x="77" y="21" font-size="11.5" fill="#6B7280">0.5 m</text>
+              <rect x="122" y="11" width="198" height="10" fill="url(#h2h-liu-ramp)" stroke="#6B7280" stroke-width="0.6"/>
+
+              <text x="2" y="49" font-weight="600" fill="#111827">Neural Risk</text>
+              <text x="74" y="49" font-family="'Newsreader', Georgia, serif" font-style="italic" font-weight="600" font-size="14" fill="#111827">R</text>
+              <rect x="122" y="39" width="198" height="10" fill="url(#h2h-bev-ramp)" stroke="#6B7280" stroke-width="0.6"/>
+              <text x="122" y="65" font-size="10.5" fill="#6B7280">0.00</text>
+              <text x="221" y="65" font-size="10.5" fill="#6B7280" text-anchor="middle">0.50</text>
+              <text x="320" y="65" font-size="10.5" fill="#6B7280" text-anchor="end">1.00</text>
+
+              <line x1="344" y1="8" x2="344" y2="64" stroke="#E5E7EB" stroke-width="1"/>
+
+              <!-- Row 1: trajectories, ego, vehicle, push, collision -->
+              <g transform="translate(364 17)">
+                <path d="M0 0H22" stroke="#0284c7" stroke-width="2.3"/><circle cx="11" cy="0" r="2.6" fill="#0284c7"/>
+                <text x="29" y="4">Final <tspan font-family="'Newsreader', Georgia, serif" font-style="italic" font-size="14">&tau;</tspan> (L2)</text>
+              </g>
+              <g transform="translate(486 17)">
+                <path d="M0 0H22" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="2 2.4"/>
+                <text x="29" y="4">Init <tspan font-family="'Newsreader', Georgia, serif" font-style="italic" font-size="14">&tau;</tspan><tspan baseline-shift="super" font-size="9">(0)</tspan> (L0)</text>
+              </g>
+              <g transform="translate(612 17)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#0369a1" stroke-width="2"/>
+                <text x="27" y="4">Sim. ego</text>
+              </g>
+              <g transform="translate(718 17)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#111827" stroke-width="1.3"/>
+                <text x="27" y="4">Sim. vehicle</text>
+              </g>
+              <g transform="translate(842 17)">
+                <path d="M0 0H18" stroke="#f59e0b" stroke-width="2.1"/><polygon points="15,-3.5 23,0 15,3.5" fill="#f59e0b"/>
+                <text x="29" y="4">L0 &rarr; L2 (<tspan font-family="'Newsreader', Georgia, serif" font-style="italic" font-size="14">&Delta;&tau;</tspan>)</text>
+              </g>
+              <g transform="translate(992 17)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+                <circle cx="10" cy="0" r="4.4" fill="none" stroke="#be123c" stroke-width="1.2"/>
+                <path d="M7.8 -2.2l4.4 4.4m0 -4.4l-4.4 4.4" stroke="#be123c" stroke-width="1.2"/>
+                <text x="27" y="4">Collision</text>
+              </g>
+
+              <!-- Row 2: forecast / prior / counterfactual boxes -->
+              <g transform="translate(364 47)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4 2.4"/>
+                <text x="27" y="4">DTPP forecast</text>
+              </g>
+              <g transform="translate(508 47)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4 2.4"/>
+                <text x="27" y="4">ST-RiskMap CV</text>
+              </g>
+              <g transform="translate(658 47)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4 2.4"/>
+                <text x="27" y="4">READ prior</text>
+              </g>
+              <g transform="translate(792 47)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 2.4"/>
+                <text x="27" y="4">CoRisk prior</text>
+              </g>
+              <g transform="translate(932 47)">
+                <rect x="0" y="-5.5" width="20" height="11" fill="none" stroke="#d946ef" stroke-width="1.9"/>
+                <text x="27" y="4">Evolved target</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BIBTEX ==================== -->
+  <section id="bibtex" class="section section-last">
+    <div class="container-narrow">
+      <div class="section-rule"></div>
+      <div class="bibtex-header">
+        <h2 class="section-title">BibTeX</h2>
+        <button type="button" class="copy-link" id="copy-bibtex">Copy</button>
+      </div>
+      <pre class="bibtex-block"><code id="bibtex-code">@inproceedings{corisk2026,
+  title     = {CoRisk: Counterfactual Neural Risk Co-Evolution for Interactive Autonomous Driving},
+  author    = {Author One and Author Two and Author Three and Author Four and Author Five and Author Six},
+  booktitle = {Preprint},
+  year      = {2026},
+  url       = {https://clie88888888.github.io/CoRisk-Page/}
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>CoRisk</strong> &mdash; Strictly causal vectorized motion planning on NAVSIM v2.2 &amp; nuPlan.
+        All 26 demonstration videos are rendered directly from the locked model checkpoint and official reactive simulations.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-sheet">
+      <div class="lightbox-head">
+        <h3 id="lightbox-title" class="lightbox-title"></h3>
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="lightbox-media" class="lightbox-media"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="static/js/app.js?v=live60"></script>
+</body>
+</html>
