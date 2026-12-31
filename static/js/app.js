@@ -164,12 +164,12 @@
   const methodCap = document.getElementById("method-fig-cap");
   const METHOD_FIGS = {
     stack: {
-      src: "static/images/fig2_concept_stack.png",
+      src: "static/images/fig2_concept_stack.png?v=20261231",
       alt: "CoRisk three-layer conceptual stack and closed-loop operator flow",
       cap: "<strong>Figure 2. Three-Layer Co-Evolution Architecture.</strong> (a) Over the same road geometry, the counterfactual world predicts ego-conditioned traffic evolution (<span class=\"math-bf\">S</span><sub>evolved</sub>), the unified neural risk field maps evolved traffic and HD lanes to survival energy <span class=\"math\">E</span>(<span class=\"math\">&tau;</span>) and analytical push &minus;&nabla;<sub><span class=\"math\">&tau;</span></sub><span class=\"math\">E</span>, and the kinematic IC-Tree branches on predicted reactions. (b) Two FP32 bilevel refinement loops couple prediction, risk evaluation, and control updates before direct selection via <span class=\"math\">P</span><sub>surv</sub>(<span class=\"math\">&tau;</span><sup>(2)</sup>).",
     },
     circuit: {
-      src: "static/images/fig2_architecture.png",
+      src: "static/images/fig2_architecture.png?v=20261231",
       alt: "CoRisk detailed neural architecture and micro-circuits",
       cap: "<strong>Figure 2 (Detailed View). Neural Architecture &amp; Micro-Circuits.</strong> End-to-end 6-layer Pre-LN causal scene encoder feeding the 8&times;4 shared-trunk IC-Tree, Soft-OR proximity-gated counterfactual cross-attention (i), unified pairwise obstacle &amp; four-corner map risk fields, and FP32 bilevel CoEvoCell updates (ii).",
     },
